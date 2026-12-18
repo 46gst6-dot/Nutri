@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Nutri AI</title>
+<meta name="claude:search" content="Nutri AI — офлайн-приложение для iPhone: дневник питания с локальным ассистентом, который анализирует историю еды, профиль и аллергии. Тёмная тема, данные хранятся на устройстве.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Nutri AI">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="apple-touch-startup-image" href="splash-1179x2556.png" media="(device-width:393px) and (device-height:852px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)">
+<link rel="apple-touch-startup-image" href="splash-1290x2796.png" media="(device-width:430px) and (device-height:932px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)">
+<style>
+:root{--bg:#000;--g1:#161618;--g2:#242427;--ln:#2e2e32;--tx:#f5f5f7;--mu:#8e8e93;--ac:#e8a94a;--er:#ff6b60}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 -apple-system,system-ui,sans-serif;overscroll-behavior:none;-webkit-text-size-adjust:100%}
+main{padding:calc(env(safe-area-inset-top,0px) + 18px) 18px calc(env(safe-area-inset-bottom,0px) + 100px);max-width:640px;margin:0 auto}
+.view{display:none}.view.on{display:block;animation:fd .25s}
+@keyframes fd{from{opacity:0}to{opacity:1}}
+h1{font:600 32px/1.15 ui-serif,"New York",Georgia,serif;margin:6px 0 2px}
+h2{font-size:13px;font-weight:600;color:var(--mu);margin:0 0 10px}
+.mu{color:var(--mu);font-size:14px}.sm{font-size:13px}
+.card{background:var(--g1);border-radius:22px;padding:16px 18px;margin-bottom:12px}
+.row{display:flex;gap:12px;padding:11px 0;border-top:1px solid var(--ln);align-items:baseline;cursor:pointer}
+.row:first-of-type{border-top:0}.row .t{color:var(--mu);font-size:14px;min-width:46px}.row b{font-weight:500}
+.badge{font-size:12px;color:var(--ac);border:1px solid #5a4421;border-radius:99px;padding:2px 9px;white-space:nowrap}
+.btn{display:block;width:100%;border:0;border-radius:18px;padding:16px;font:600 17px inherit;font-family:inherit;background:var(--ac);color:#1a1205;margin:14px 0}
+.btn.s{background:var(--g2);color:var(--tx);font-weight:500;font-size:15px;padding:12px;margin:8px 0;border-radius:14px}
+.btn.d{background:transparent;color:var(--er)}
+.in{width:100%;background:var(--g2);border:0;border-radius:14px;padding:13px 14px;color:var(--tx);font:16px inherit;font-family:inherit;margin:0 0 10px;appearance:none;-webkit-appearance:none;min-height:46px}
+textarea.in{min-height:72px;resize:none}
+label{display:block;font-size:13px;color:var(--mu);margin:0 0 5px 3px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.chat-bar{display:block;width:100%;text-align:left;background:var(--g1);border:1px solid var(--ln);border-radius:99px;color:var(--mu);padding:15px 20px;font:16px inherit;font-family:inherit;margin-bottom:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.chip{background:var(--g2);border:1px solid transparent;color:var(--tx);border-radius:99px;padding:9px 14px;font:14px inherit;font-family:inherit}
+.chip.on{border-color:var(--ac);color:var(--ac)}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:space-around;background:rgba(18,18,20,.82);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);border-top:1px solid var(--ln);padding:8px 0 calc(env(safe-area-inset-bottom,0px) + 6px);z-index:5}
+nav button{flex:1;background:none;border:0;color:var(--mu);font:11px inherit;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px}
+nav button.on{color:var(--ac)}nav svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sheet{position:fixed;inset:0;background:var(--bg);z-index:10;transform:translateY(100%);transition:transform .32s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;visibility:hidden}
+.sheet.open{transform:none;visibility:visible}
+.sh{display:flex;justify-content:space-between;align-items:center;padding:calc(env(safe-area-inset-top,0px) + 14px) 18px 10px}
+.sh b{font-size:17px}.sh button{background:none;border:0;color:var(--ac);font:17px inherit;font-family:inherit}
+.sb{flex:1;overflow-y:auto;padding:6px 18px calc(env(safe-area-inset-bottom,0px) + 30px);-webkit-overflow-scrolling:touch}
+.msg{max-width:88%;padding:11px 15px;border-radius:20px;margin:0 0 10px;line-height:1.45;white-space:pre-wrap}
+.msg.u{background:var(--ac);color:#1a1205;margin-left:auto;border-bottom-right-radius:6px}
+.msg.a{background:var(--g1);border-bottom-left-radius:6px}
+.cf{display:flex;gap:8px;padding:10px 14px calc(env(safe-area-inset-bottom,0px) + 10px);border-top:1px solid var(--ln)}
+.cf .in{margin:0}.cf button{border:0;border-radius:14px;background:var(--ac);color:#1a1205;font:600 16px inherit;font-family:inherit;padding:0 18px}
+#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 12px);transform:translate(-50%,-80px);background:var(--g2);padding:12px 18px;border-radius:99px;z-index:20;transition:transform .3s;font-size:15px;max-width:90%}
+#toast.on{transform:translate(-50%,0)}
+.hint{border:1px dashed var(--ln);border-radius:18px;padding:16px;color:var(--mu);font-size:15px;margin-bottom:12px}
+.day{font:600 18px ui-serif,Georgia,serif;margin:22px 0 8px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+ <section class="view on" id="v-home"></section>
+ <section class="view" id="v-hist"></section>
+ <section class="view" id="v-prof"></section>
+</main>
+<nav>
+ <button data-tab="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></svg>Главная</button>
+ <button data-tab="hist"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>История</button>
+ <button data-tab="prof"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Профиль</button>
+</nav>
+
+<div class="sheet" id="s-add">
+ <div class="sh"><b id="add-title">Добавить еду</b><button data-close="s-add">Закрыть</button></div>
+ <div class="sb">
+  <div class="card"><label>Опиши, что ты ел</label>
+   <input class="in" id="q" placeholder="Сегодня на завтрак ел овсянку с бананом">
+   <button class="btn s" id="parse">Распознать</button>
+   <div class="mu sm" id="pnote">Заполню поля ниже. Проверь их перед сохранением. Пищевую ценность я не угадываю.</div></div>
+  <label>Название *</label><input class="in" id="f-name" autocomplete="off">
+  <label>Порция</label><input class="in" id="f-portion" placeholder="1 тарелка, 200 г, 2 куска">
+  <div class="g2"><div><label>Время</label><input class="in" type="datetime-local" id="f-ts"></div>
+  <div><label>Тип</label><select class="in" id="f-type"><option>завтрак</option><option>обед</option><option>ужин</option><option>перекус</option></select></div></div>
+  <div class="g4"><div><label>Ккал</label><input class="in" inputmode="decimal" id="f-kcal"></div><div><label>Белки</label><input class="in" inputmode="decimal" id="f-p"></div><div><label>Жиры</label><input class="in" inputmode="decimal" id="f-f"></div><div><label>Углев.</label><input class="in" inputmode="decimal" id="f-c"></div></div>
+  <div class="mu sm" style="margin:-4px 0 10px">Пустые поля сохраняются как «неизвестно».</div>
+  <label>Комментарий</label><textarea class="in" id="f-note"></textarea>
+  <button class="btn" id="save">Сохранить</button>
+  <button class="btn d" id="del" style="display:none">Удалить запись</button>
+ </div>
+</div>
+
+<div class="sheet" id="s-chat">
+ <div class="sh"><b>Ассистент</b><button data-close="s-chat">Закрыть</button></div>
+ <div class="sb" id="msgs"></div>
+ <div class="cf"><input class="in" id="ci" placeholder="Спроси про свой рацион" enterkeyhint="send"><button id="cs">Спросить</button></div>
+</div>
+<div id="toast"></div>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const norm=s=>String(s||'').toLowerCase().replace(/ё/g,'е');
+const pad=n=>String(n).padStart(2,'0'),DAY=864e5;
+const dkey=t=>{const d=new Date(t);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const hm=t=>{const d=new Date(t);return pad(d.getHours())+':'+pad(d.getMinutes())};
+const cap=s=>s?s[0].toUpperCase()+s.slice(1):s;
+const stem=w=>w.length>4?w.slice(0,-1):w;
+const list=s=>norm(s).split(/[,;\n]+/).map(x=>x.trim()).filter(x=>x.length>=3);
+const S={meals:[],profile:{},recs:{},edit:null};
+let db;
+/* ---------- storage ---------- */
+const open=()=>new Promise((res,rej)=>{const r=indexedDB.open('nutri',1);r.onupgradeneeded=()=>{r.result.createObjectStore('meals',{keyPath:'id',autoIncrement:true});r.result.createObjectStore('kv')};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+const tx=(st,m,f)=>new Promise((res,rej)=>{const t=db.transaction(st,m),o=f(t.objectStore(st));t.oncomplete=()=>res(o.result);t.onerror=()=>rej(t.error)});
+const kvGet=k=>tx('kv','readonly',s=>s.get(k));
+const kvSet=(k,v)=>tx('kv','readwrite',s=>s.put(v,k));
+const reloadMeals=async()=>{S.meals=(await tx('meals','readonly',s=>s.getAll())).sort((a,b)=>b.ts-a.ts)};
+/* ---------- knowledge ---------- */
+const CAT={крупы:['овсян','греч','рис','пшен','перлов','булгур','кускус','макарон','паста','хлеб','каша','мюсли','лапш'],
+овощи:['морков','капуст','огур','помидор','томат','салат','брокколи','кабач','свекл','лук','перец','баклажан','тыкв','шпинат','овощ'],
+фрукты:['яблок','банан','груш','апельсин','мандарин','ягод','клубник','виноград','киви','персик','фрукт','слив','лимон','черник','малин'],
+белок:['кури','индейк','говядин','свинин','яйц','яичн','омлет','мяс','котлет','колбас','фарш','тофу','бобов','чечевиц','нут','фасол'],
+молочка:['молок','творог','сыр','йогурт','кефир','сметан','ряженк'],
+рыба:['рыб','лосос','семг','тунец','треск','сельд','форел','кревет','морепрод'],
+орехи:['орех','миндал','фундук','семечк','арахис','кешью'],
+сладкое:['торт','печень','конфет','шоколад','мороженое','пирожн','булк']};
+const CORE=['овощи','фрукты','рыба','белок','молочка','крупы'];
+const cats=n=>{n=norm(n);return Object.keys(CAT).filter(c=>CAT[c].some(w=>n.includes(w)))};
+const MEAT=['кури','индейк','говядин','свинин','мяс','котлет','колбас','фарш'],FISH=['рыб','лосос','семг','тунец','треск','сельд','форел','кревет'],
+DAIRY=['молок','творог','сыр','йогурт','кефир','сметан','ряженк','сливк'],GLU=['хлеб','макарон','паста','овсян','мюсли','пшен','булгур','кускус','лапш'],EGG=['яйц','яичн','омлет'];
+const EX=[[/молок|лактоз/,DAIRY],[/глютен|пшениц/,GLU],[/орех|арахис/,['орех','арахис','миндал','фундук','кешью']],[/яйц|яиц/,EGG],[/рыб|морепр/,FISH]];
+const BANK=`Овсянка с бананом и орехами|завтрак|крупы,фрукты,орехи
+Омлет с овощами|завтрак|белок,овощи
+Творог с ягодами|завтрак|молочка,фрукты
+Гречневая каша с яйцом|завтрак|крупы,белок
+Йогурт с мюсли и фруктами|завтрак|молочка,крупы,фрукты
+Запечённая рыба с рисом и овощами|обед|рыба,крупы,овощи
+Куриный суп с овощами|обед|белок,овощи
+Чечевичный суп с овощами|обед|белок,овощи
+Гречка с индейкой и салатом|обед|крупы,белок,овощи
+Паста с овощами и сыром|обед|крупы,овощи,молочка
+Лосось с брокколи|ужин|рыба,овощи
+Тушёные овощи с нутом|ужин|овощи,белок
+Омлет со шпинатом и помидорами|ужин|белок,овощи
+Творожная запеканка с фруктами|ужин|молочка,фрукты
+Курица с запечёнными овощами|ужин|белок,овощи
+Яблоко и горсть орехов|перекус|фрукты,орехи
+Кефир и банан|перекус|молочка,фрукты
+Йогурт с ягодами|перекус|молочка,фрукты
+Морковь и огурец с творожным сыром|перекус|овощи,молочка`.split('\n').map(l=>{const[n,t,c]=l.split('|');return{n,t,c:c.split(',')}});
+/* ---------- engine ---------- */
+function ban(){const p=S.profile,t=[];
+ list((p.allergies||'')+','+(p.excluded||'')).forEach(w=>{t.push(stem(w));EX.forEach(([re,l])=>re.test(w)&&t.push(...l))});
+ (p.tags||[]).forEach(g=>{if(g==='вегетарианство')t.push(...MEAT,...FISH);if(g==='веганство')t.push(...MEAT,...FISH,...DAIRY,...EGG,'мед');if(g==='без глютена')t.push(...GLU);if(g==='без лактозы')t.push(...DAIRY)});
+ return[...new Set(t)]}
+const banned=(n,B)=>{n=norm(n);return B.some(t=>n.includes(t))};
+const inDays=d=>S.meals.filter(m=>m.ts>=Date.now()-d*DAY&&m.ts<=Date.now()+DAY);
+function missingCats(){const r=inDays(7);if(new Set(r.map(m=>dkey(m.ts))).size<3)return null;
+ const B=ban(),seen=new Set(r.flatMap(m=>cats(m.name)));return CORE.filter(c=>!seen.has(c)&&!CAT[c].some(w=>B.includes(w)))}
+function rec(type,n=3){const B=ban(),miss=missingCats()||[],fav=list(S.profile.favorites||'').map(stem),
+ recent=inDays(5).map(m=>norm(m.name)).join(' '),day=Math.floor(Date.now()/DAY);
+ return BANK.filter(b=>(!type||b.t===type)&&!banned(b.n,B)).map((b,i)=>{
+  const cm=b.c.filter(c=>miss.includes(c)),f=fav.find(w=>norm(b.n).includes(w)),
+  fresh=!b.n.split(' ').some(w=>w.length>4&&recent.includes(norm(w).slice(0,-1)));
+  return{...b,s:cm.length*3+(f?2:0)+(fresh?1:0)+((i+day)%5)/10,
+  why:cm.length?`За последние 7 дней в записях не было категории «${cm[0]}», а здесь она есть.`:f?`В твоих любимых есть «${f}».`:fresh?'Похожего нет в записях за последние 5 дней.':'Подходит под твой профиль.'}
+ }).sort((a,b)=>b.s-a.s).slice(0,n)}
+function nextType(){const h=new Date().getHours(),T=['завтрак','обед','ужин','перекус'],i=h<11?0:h<16?1:h<21?2:3,
+ done=new Set(S.meals.filter(m=>dkey(m.ts)===dkey(Date.now())).map(m=>m.type));
+ for(let k=i;k<4;k++)if(!done.has(T[k]))return T[k];return'перекус'}
+function analysis(){const all=S.meals,L=[];
+ if(!all.length)return['Записей пока нет. Добавь первый приём пищи, и я начну замечать закономерности.'];
+ if(all.length<5)return[`Пока мало записей (${all.length}), чтобы судить о разнообразии и регулярности.`];
+ const r=inDays(14),names=r.map(m=>norm(m.name));
+ L.push(`За 14 дней: ${r.length} записей, ${new Set(names).size} разных блюд, ${new Set(r.flatMap(m=>cats(m.name))).size} категорий продуктов.`);
+ const c={};names.forEach(n=>c[n]=(c[n]||0)+1);const top=Object.entries(c).sort((a,b)=>b[1]-a[1])[0];
+ if(top&&top[1]>=3)L.push(`«${cap(top[0])}» встречается ${top[1]} раза(раз). Можно чередовать.`);
+ const r7=inDays(7),d7=[...new Set(r7.map(m=>dkey(m.ts)))].filter(k=>k!==dkey(Date.now()));
+ if(d7.length>=3){const b=d7.filter(k=>r7.some(m=>dkey(m.ts)===k&&m.type==='завтрак')).length;
+  L.push(`Завтрак записан в ${b} из ${d7.length} дней с записями. Пустое место не значит пропуск, возможно, он просто не записан.`)}
+ const ms=missingCats();if(ms&&ms.length)L.push(`За 7 дней не встречалось: ${ms.join(', ')}.`);
+ return L}
+const fmtRec=a=>a.length?a.map(b=>`• ${b.n}\n  ${b.why}`).join('\n'):'Под твои ограничения в моём небольшом списке блюд ничего не осталось. Добавь свои блюда в записи, и я буду опираться на них.';
+function reply(q){const n=norm(q),B=ban(),thin=S.meals.length<5?'\n\nЗаписей пока мало, поэтому это скорее идеи под профиль, чем выводы из истории.':'';
+ const ix=n.match(/(?:^|\s)из\s+(.+)/);
+ if(ix||/что есть|из того/.test(n)){
+  const stop=/^(того|что|есть|имеющегося|имеется|моего|холодильника|приготовить|а|и|у|меня|можно)$/;
+  const w=(ix?ix[1]:'').split(/[\s,;.?!]+/).filter(x=>x.length>2&&!stop.test(x)).map(stem);
+  if(!w.length)return'Напиши, какие продукты есть, например: «что приготовить из яиц, помидоров и сыра».';
+  const f=BANK.filter(b=>!banned(b.n,B)&&w.some(x=>norm(b.n).includes(x))).slice(0,4);
+  return f.length?'Из моего списка подходит:\n'+f.map(b=>'• '+b.n).join('\n')+'\n\nСписок небольшой и не знает всех рецептов.':'В моём небольшом списке нет блюд с этими продуктами (или они исключены профилем). Я не буду придумывать рецепт наугад.'}
+ if(/не хватает|что добавить|какие продукты|добавить/.test(n)){const m=missingCats();
+  return m===null?'Пока мало записей (нужны хотя бы 3 дня за последнюю неделю), чтобы судить, чего не хватает.':m.length?`За 7 дней в записях не было: ${m.join(', ')}.\nЭто только по тому, что записано.\n\n`+fmtRec(rec(null,2).filter(b=>b.c.some(c=>m.includes(c)))):'За последнюю неделю в записях встречались все основные категории.'}
+ if(/разнообраз|однообраз|повтор/.test(n))return analysis().join('\n')+thin;
+ if(/регуляр|пропуск|режим/.test(n))return analysis().filter(l=>/Завтрак|записей/.test(l)).join('\n')||'Пока нет данных о регулярности.';
+ const t=(n.match(/завтрак|обед|ужин|перекус/)||[])[0]||(/сегодня|поесть|что мне|съесть/.test(n)?nextType():null);
+ if(t)return`Варианты на ${t}:\n`+fmtRec(rec(t,3))+thin;
+ return'Я умею отвечать по ключевым словам на вопросы:\n• что мне сегодня поесть\n• что на завтрак / обед / ужин\n• чего не хватает\n• как разнообразить меню\n• что приготовить из яиц и сыра\n\nЯ работаю по правилам на твоих записях, это не нейросеть.'}
+/* ---------- quick text parser ---------- */
+function parseText(t){const W=w=>new RegExp('(?<![а-яё])(?:'+w+')(?![а-яё])','gi');
+ let s=t.trim(),type=(s.match(/(завтрак|обед|ужин|перекус)/i)||[])[1],off=/позавчера/i.test(s)?2:/вчера/i.test(s)?1:0,tm=s.match(/в\s+(\d{1,2})[:.](\d{2})/i),portion='';
+ const pm=s.match(/\d+[.,]?\d*\s?(?:г|гр|кг|мл|л|шт|кусочк\w*|куск\w*|тарелк\w*|порци\w*|стакан\w*|ложк\w*)(?![а-яё])/i);if(pm){portion=pm[0];s=s.replace(pm[0],' ')}
+ s=s.replace(/позавчера|вчера|сегодня/gi,' ').replace(/на\s+(завтрак|обед|ужин|перекус)\w*/gi,' ').replace(/(по)?(завтракал|обедал|ужинал)\w*/gi,' ').replace(/в\s+\d{1,2}[:.]\d{2}/gi,' ').replace(W('я|ел|ела|съел|съела|кушал|кушала|на|утром|днём|вечером'),' ').replace(/[,.;:!]+/g,' ').replace(/\s+/g,' ').trim();
+ const d=new Date(Date.now()-off*DAY);
+ if(tm)d.setHours(+tm[1],+tm[2],0,0);else if(off){const D={завтрак:[8,30],обед:[13,0],ужин:[19,0],перекус:[16,0]}[type]||[12,0];d.setHours(D[0],D[1],0,0)}
+ const guessed=!type;if(!type){const h=d.getHours();type=h<11?'завтрак':h<16?'обед':h<21?'ужин':'перекус'}
+ return{name:cap(s),portion,ts:d.getTime(),type:type.toLowerCase(),guessed}}
+/* ---------- ui helpers ---------- */
+const toast=m=>{const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2600)};
+const sheet=(id,on)=>$('#'+id).classList.toggle('open',on);
+const dt=ts=>{const d=new Date(ts);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+pad(d.getHours())+':'+pad(d.getMinutes())};
+const nv=v=>{v=v.trim().replace(',','.');if(v==='')return null;const x=parseFloat(v);return isFinite(x)&&x>=0?x:null};
+const sum=(a,k)=>{const v=a.filter(m=>m[k]!=null);return v.length?{s:Math.round(v.reduce((x,m)=>x+m[k],0)),n:v.length,t:a.length}:null};
+const sumTxt=(a,k,u)=>{const r=sum(a,k);return r?`${r.s} ${u}${r.n<r.t?` <span class="mu sm">(по ${r.n} из ${r.t})</span>`:''}`:'неизвестно'};
+const mealRow=m=>`<div class="row" data-edit="${m.id}"><span class="t">${hm(m.ts)}</span><div style="flex:1"><b>${esc(m.name)}</b><div class="mu sm">${esc(m.type)}${m.portion?' · '+esc(m.portion):''}${m.kcal!=null?' · '+m.kcal+' ккал':''}</div></div></div>`;
+/* ---------- views ---------- */
+function home(){const now=Date.now(),h=new Date().getHours(),p=S.profile,
+ g=h<5?'Доброй ночи':h<12?'Доброе утро':h<18?'Добрый день':'Добрый вечер',
+ today=S.meals.filter(m=>dkey(m.ts)===dkey(now)).sort((a,b)=>a.ts-b.ts);
+ const r=rec(nextType(),1)[0],rtxt=r?`${r.n}. ${r.why}`:'';
+ if(rtxt&&dkey(now)!==S.recs._last){S.recs[dkey(now)]={t:nextType(),text:rtxt};kvSet('recs',S.recs).catch(()=>{})}
+ const empty=!S.meals.length;
+ $('#v-home').innerHTML=`<h1>${g}${p.name?', '+esc(p.name):''}</h1><div class="mu" style="margin-bottom:16px">${cap(new Date().toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'}))}</div>
+ ${empty?`<div class="hint">Здесь пока пусто, и это нормально. Нажми «Добавить еду» и запиши, что ел. Можно одной фразой: «сегодня на завтрак ел овсянку с бананом». Ещё заполни профиль: аллергии и предпочтения я учитываю в каждом совете.</div>`:''}
+ <div class="card"><h2>Сегодня</h2>${today.length?`<div>${today.length} ${today.length===1?'приём пищи':'приёма(ов) пищи'}</div>
+ <div class="mu" style="margin-top:6px">Калории: ${sumTxt(today,'kcal','ккал')}<br>Белки: ${sumTxt(today,'p','г')} · Жиры: ${sumTxt(today,'f','г')} · Углеводы: ${sumTxt(today,'c','г')}</div>`:'<div class="mu">Записей за сегодня нет. Питательная ценность: неизвестно.</div>'}</div>
+ <button class="btn" data-act="add">+ Добавить еду</button>
+ ${today.length?`<div class="card"><h2>Приёмы пищи</h2>${today.map(mealRow).join('')}</div>`:''}
+ <div class="card"><div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:8px"><h2 style="margin:0">Анализ</h2><span class="badge">на устройстве</span></div>${analysis().map(l=>`<p style="margin:0 0 8px">${esc(l)}</p>`).join('')}</div>
+ ${rtxt?`<div class="card"><h2>Рекомендация на ${nextType()}</h2><div>${esc(r.n)}</div><div class="mu" style="margin-top:6px">${esc(r.why)}${S.meals.length<5?' Записей пока мало, это идея под профиль.':''}</div></div>`:''}
+ <button class="chat-bar" data-act="chat">Спросить ассистента…</button>
+ <div class="mu sm" style="text-align:center">Локальный ИИ-ассистент (работает на устройстве)</div>`}
+function hist(){const q=norm($('#hq')?.value||''),all=S.meals.filter(m=>!q||norm(m.name).includes(q)),
+ per=(a,b)=>{const r=S.meals.filter(m=>m.ts>=Date.now()-b*DAY&&m.ts<Date.now()-a*DAY);return{n:r.length,u:new Set(r.map(m=>norm(m.name))).size,c:new Set(r.flatMap(m=>cats(m.name))).size}},
+ a=per(0,7),b=per(7,14),days={};
+ all.forEach(m=>(days[dkey(m.ts)]=days[dkey(m.ts)]||[]).push(m));
+ Object.keys(S.recs).forEach(k=>{if(!q&&/^\d{4}/.test(k))days[k]=days[k]||[]});
+ const keys=Object.keys(days).sort().reverse();
+ const keep=document.activeElement&&document.activeElement.id==='hq';
+ $('#v-hist').innerHTML=`<h1>История</h1><div class="mu" style="margin-bottom:14px">Все записи и советы по дням</div>
+ <input class="in" id="hq" type="search" placeholder="Поиск по названию" value="${esc($('#hq')?.value||'')}">
+ ${S.meals.length>=3?`<div class="card"><h2>Изменения за период</h2><div class="mu">Последние 7 дней: ${a.n} записей, ${a.u} разных блюд, ${a.c} категорий.<br>Предыдущие 7 дней: ${b.n} записей, ${b.u} разных блюд, ${b.c} категорий.${b.n?'':'<br>Для сравнения пока не хватает данных.'}</div></div>`:''}
+ ${keys.length?keys.map(k=>{const [y,mo,d]=k.split('-'),r=S.recs[k];return`<div class="day">${cap(new Date(y,mo-1,d).toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long',year:'numeric'}))}</div><div class="card">${days[k].sort((x,y)=>x.ts-y.ts).map(mealRow).join('')||'<div class="mu">Записей нет</div>'}${r?`<div class="mu sm" style="margin-top:8px;border-top:1px solid var(--ln);padding-top:8px">Совет ассистента (${r.t}): ${esc(r.text)}</div>`:''}</div>`}).join(''):`<div class="hint">${q?'Ничего не найдено.':'История появится после первых записей.'}</div>`}`;
+ if(keep){const e=$('#hq');e.focus();e.setSelectionRange(e.value.length,e.value.length)}}
+const TAGS=['вегетарианство','веганство','без глютена','без лактозы'];
+function prof(){const p=S.profile,t=p.tags||[],f=(k,l,ph='',ty='text',im='')=>`<label>${l}</label><input class="in" data-p="${k}" type="${ty}" ${im?`inputmode="${im}"`:''} placeholder="${ph}" value="${esc(p[k]||'')}">`,
+ a=(k,l,ph)=>`<label>${l}</label><textarea class="in" data-p="${k}" placeholder="${ph}">${esc(p[k]||'')}</textarea>`;
+ $('#v-prof').innerHTML=`<h1>Профиль</h1><div class="mu" style="margin-bottom:14px">Данные хранятся только на этом iPhone</div>
+ ${f('name','Имя или псевдоним')}<div class="g2"><div>${f('age','Возраст','','text','numeric')}</div><div>${f('height','Рост, см','','text','numeric')}</div></div>
+ <div class="g2"><div>${f('weight','Вес, кг (необязательно)','','text','decimal')}</div><div><label>Активность</label><select class="in" data-p="activity"><option value="">не указано</option>${['низкий','средний','высокий'].map(x=>`<option ${p.activity===x?'selected':''}>${x}</option>`).join('')}</select></div></div>
+ <label>Особенности питания</label><div class="chips">${TAGS.map(x=>`<button class="chip ${t.includes(x)?'on':''}" data-tag="${x}">${x}</button>`).join('')}</div>
+ ${a('prefs','Предпочтения','Например: люблю острое, не люблю сладкое')}${a('allergies','Аллергии и непереносимости (через запятую)','орехи, лактоза')}${a('favorites','Любимые продукты (через запятую)','гречка, лосось')}${a('excluded','Не употребляю (через запятую)','грибы, свинина')}
+ <div class="mu sm">Фильтр сравнивает слова в названиях блюд. Это помощь, а не медицинская гарантия: при аллергии всегда проверяй состав сам.</div>
+ <button class="btn d" data-act="wipe">Удалить все данные</button>`}
+function render(){home();hist();prof()}
+/* ---------- actions ---------- */
+function openAdd(m){S.edit=m||null;$('#add-title').textContent=m?'Изменить запись':'Добавить еду';$('#del').style.display=m?'block':'none';
+ const v=m||{name:'',portion:'',ts:Date.now(),type:nextType(),kcal:null,p:null,f:null,c:null,note:''};
+ $('#q').value='';$('#f-name').value=v.name;$('#f-portion').value=v.portion||'';$('#f-ts').value=dt(v.ts);$('#f-type').value=v.type;
+ ['kcal','p','f','c'].forEach(k=>$('#f-'+k).value=v[k]??'');$('#f-note').value=v.note||'';$('#pnote').textContent='Заполню поля ниже. Проверь их перед сохранением. Пищевую ценность я не угадываю.';sheet('s-add',true)}
+async function save(){const name=$('#f-name').value.trim();if(!name)return toast('Укажи название блюда');
+ const ts=new Date($('#f-ts').value).getTime()||Date.now(),m={name,portion:$('#f-portion').value.trim(),ts,type:$('#f-type').value,kcal:nv($('#f-kcal').value),p:nv($('#f-p').value),f:nv($('#f-f').value),c:nv($('#f-c').value),note:$('#f-note').value.trim()};
+ if(S.edit)m.id=S.edit.id;
+ try{await tx('meals','readwrite',s=>s.put(m));await reloadMeals();render();sheet('s-add',false);toast('Сохранено')}catch(e){toast('Не удалось сохранить. Проверь, что хранилище Safari не отключено.')}}
+async function savePf(){try{await kvSet('profile',S.profile)}catch(e){toast('Не удалось сохранить профиль')}}
+function say(t,c){const d=document.createElement('div');d.className='msg '+c;d.textContent=t;$('#msgs').appendChild(d);d.scrollIntoView({block:'end'})}
+function ask(q){q=q.trim();if(!q)return;say(q,'u');setTimeout(()=>say(reply(q),'a'),200)}
+document.addEventListener('click',async e=>{const t=e.target.closest('button,.row,[data-edit]');if(!t)return;
+ if(t.dataset.tab){$$('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+t.dataset.tab));$$('nav button').forEach(b=>b.classList.toggle('on',b===t));scrollTo(0,0)}
+ else if(t.dataset.close)sheet(t.dataset.close,false);
+ else if(t.dataset.act==='add')openAdd();
+ else if(t.dataset.act==='chat'){sheet('s-chat',true);if(!$('#msgs').children.length){say('Привет! Я локальный ассистент: работаю по правилам на твоих записях и профиле, прямо на устройстве, это не нейросеть. Спроси о питании или выбери вопрос.','a');
+  const c=document.createElement('div');c.className='chips';c.innerHTML=['Что мне сегодня поесть?','Чего не хватает в рационе?','Как разнообразить меню?','Что на завтрак?'].map(x=>`<button class="chip" data-q="${x}">${x}</button>`).join('');$('#msgs').appendChild(c)}}
+ else if(t.dataset.q)ask(t.dataset.q);
+ else if(t.dataset.edit)openAdd(S.meals.find(m=>m.id==t.dataset.edit));
+ else if(t.dataset.tag){const g=t.dataset.tag,a=S.profile.tags||[];S.profile.tags=a.includes(g)?a.filter(x=>x!==g):[...a,g];t.classList.toggle('on');await savePf();render()}
+ else if(t.dataset.act==='wipe'){if(confirm('Удалить все записи и профиль с этого устройства? Это нельзя отменить.')){await tx('meals','readwrite',s=>s.clear());await tx('kv','readwrite',s=>s.clear());S.meals=[];S.profile={};S.recs={};render();toast('Данные удалены')}}
+ else if(t.id==='parse'){const q=$('#q').value;if(!q.trim())return toast('Сначала опиши, что ел');const r=parseText(q);if(!r.name)return toast('Не нашёл название блюда, впиши его вручную');
+  $('#f-name').value=r.name;$('#f-portion').value=r.portion;$('#f-ts').value=dt(r.ts);$('#f-type').value=r.type;$('#pnote').textContent=r.guessed?'Тип приёма пищи угадан по времени. Проверь поля и нажми «Сохранить».':'Проверь поля и нажми «Сохранить».'}
+ else if(t.id==='save')save();
+ else if(t.id==='del'){if(S.edit&&confirm('Удалить эту запись?')){await tx('meals','readwrite',s=>s.delete(S.edit.id));await reloadMeals();render();sheet('s-add',false);toast('Удалено')}}
+ else if(t.id==='cs'){ask($('#ci').value);$('#ci').value=''}});
+document.addEventListener('input',e=>{const p=e.target.dataset.p;if(p){S.profile[p]=e.target.value;clearTimeout(input.t);input.t=setTimeout(async()=>{await savePf();home()},500)}
+ if(e.target.id==='hq')hist()});
+const input={};
+$('#ci').addEventListener('keydown',e=>{if(e.key==='Enter'){ask(e.target.value);e.target.value=''}});
+/* ---------- start ---------- */
+(async()=>{try{db=await open();await reloadMeals();S.profile=await kvGet('profile')||{};S.recs=await kvGet('recs')||{};render()}
+ catch(e){$('#v-home').innerHTML='<div class="hint">Не удалось открыть хранилище на устройстве. Закрой приватный режим Safari или проверь настройки сайта, затем открой приложение снова.</div>'}
+ if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})})();
+</script>
+</body>
+</html>
